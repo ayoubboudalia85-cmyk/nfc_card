@@ -11,6 +11,10 @@ interface CardActionsProps {
   accentColor: string;
 }
 
+function sanitizeVCardValue(value: string): string {
+  return value.replace(/[\r\n]+/g, ' ').replace(/;/g, '\\;').trim();
+}
+
 export default function CardActions({
   fullName,
   slug,
@@ -31,18 +35,25 @@ export default function CardActions({
 
   const handleSaveVCard = () => {
     const profileUrl = cardUrl || (typeof window !== 'undefined' ? window.location.href : '');
+    const safeName = sanitizeVCardValue(fullName || slug || 'Contact');
+    const safePhone = sanitizeVCardValue(phone || '');
+    const safeWebsite = sanitizeVCardValue(website || '');
+    const safeNote = sanitizeVCardValue(
+      profileUrl ? `Digital Card (${slug}) - ${profileUrl}` : ''
+    );
+
     const lines = [
       'BEGIN:VCARD',
       'VERSION:3.0',
-      `FN:${fullName}`,
-      `N:${fullName};;;;`,
-      phone ? `TEL;TYPE=CELL:${phone}` : '',
-      website ? `URL:${website}` : '',
-      profileUrl ? `NOTE:Digital Card (${slug}) - ${profileUrl}` : '',
+      `FN:${safeName}`,
+      `N:${safeName};;;;`,
+      safePhone ? `TEL;TYPE=CELL:${safePhone}` : '',
+      safeWebsite ? `URL:${safeWebsite}` : '',
+      safeNote ? `NOTE:${safeNote}` : '',
       'END:VCARD',
     ].filter(Boolean);
 
-    const blob = new Blob([lines.join('\n')], { type: 'text/vcard;charset=utf-8' });
+    const blob = new Blob([lines.join('\r\n')], { type: 'text/vcard;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
@@ -56,7 +67,20 @@ export default function CardActions({
   const handleCopyLink = async () => {
     const targetUrl = cardUrl || (typeof window !== 'undefined' ? window.location.href : '');
     if (!targetUrl) return;
-    await navigator.clipboard.writeText(targetUrl);
+
+    try {
+      await navigator.clipboard.writeText(targetUrl);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = targetUrl;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      textarea.remove();
+    }
+
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };

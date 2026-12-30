@@ -1,402 +1,337 @@
-import { createClient } from '@supabase/supabase-js';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { createClient } from '@supabase/supabase-js';
 import CardActions from './CardActions';
 
 export const dynamic = 'force-dynamic';
 
-interface PageProps {
-  params: Promise<{ slug: string }>;
-}
-
-type SocialKey =
-  | 'whatsapp'
-  | 'instagram'
-  | 'snapchat'
-  | 'facebook'
-  | 'tiktok'
-  | 'website'
-  | 'google_reviews';
-
-const ICON_PATHS: Record<SocialKey, string> = {
-  whatsapp: '/icons/whatsapp.png',
-  instagram: '/icons/instagram.png',
-  snapchat: '/icons/snapchat.png',
-  facebook: '/icons/facebook.png',
-  tiktok: '/icons/tiktok.png',
-  website: '/icons/website.png',
-  google_reviews: '/icons/google.png',
+type CardRow = {
+  id?: string | number;
+  slug: string;
+  full_name?: string | null;
+  role?: string | null;
+  title?: string | null;
+  company?: string | null;
+  bio?: string | null;
+  avatar_url?: string | null;
+  primary_color?: string | null;
+  bg_color?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  website?: string | null;
+  whatsapp?: string | null;
+  facebook?: string | null;
+  instagram?: string | null;
+  snapchat?: string | null;
+  tiktok?: string | null;
+  linkedin?: string | null;
+  youtube?: string | null;
+  google_reviews?: string | null;
 };
 
-function cleanUrl(url?: string | null) {
-  if (!url) return null;
-  const trimmed = url.trim().replace(/\?+$/, '');
+type PageProps = {
+  params: Promise<{ slug: string }>;
+};
+
+const ICON_MAP: Record<string, string> = {
+  whatsapp: '/icons/whatsapp.png',
+  facebook: '/icons/facebook.png',
+  instagram: '/icons/instagram.png',
+  snapchat: '/icons/snapchat.png',
+  tiktok: '/icons/tiktok.png',
+  linkedin: '/icons/linkedin.png',
+  youtube: '/icons/youtube.png',
+  google_reviews: '/icons/google.png',
+  website: '/icons/website.png',
+  email: '/icons/email.png',
+  phone: '/icons/phone.png',
+};
+
+function getSupabaseServerClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  if (!url || !anonKey) {
+    return null;
+  }
+
+  return createClient(url, anonKey, {
+    auth: { persistSession: false },
+  });
+}
+
+function cleanUrl(raw?: string | null): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
   if (!trimmed) return null;
-  return trimmed.startsWith('http') ? trimmed : `https://${trimmed}`;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
 }
 
-function normalizePhone(phone?: string | null) {
-  if (!phone) return null;
-  let digits = phone.replace(/\D/g, '');
+function cleanWhatsAppUrl(raw?: string | null): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+
+  let digits = trimmed.replace(/[^\d]/g, '');
   if (!digits) return null;
-  if (digits.startsWith('0')) digits = `213${digits.slice(1)}`;
-  return digits;
+
+  if (digits.startsWith('0') && digits.length === 10) {
+    digits = `213${digits.slice(1)}`;
+  }
+
+  return `https://wa.me/${digits}`;
 }
 
-function whatsappUrl(phone?: string | null) {
-  const digits = normalizePhone(phone);
-  return digits ? `https://wa.me/${digits}` : null;
+function normalizeHex(raw?: string | null, fallback = '#D4AF37'): string {
+  if (!raw) return fallback;
+  const trimmed = raw.trim();
+  if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(trimmed)) {
+    return trimmed;
+  }
+  return fallback;
+}
+
+async function getCardBySlug(slug: string): Promise<CardRow | null> {
+  const supabase = getSupabaseServerClient();
+  if (!supabase) return null;
+
+  const { data, error } = await supabase
+    .from('nfc_cards')
+    .select('*')
+    .eq('slug', slug)
+    .maybeSingle();
+
+  if (error || !data) return null;
+  return data as CardRow;
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const card = await getCardBySlug(slug);
+
+  if (!card) {
+    return { title: 'Card Not Found | TAP&GO' };
+  }
+
+  const title = card.full_name ? `${card.full_name} | TAP&GO` : `${card.slug} | TAP&GO`;
+  const description =
+    card.bio?.trim() ||
+    card.role?.trim() ||
+    card.title?.trim() ||
+    'Digital NFC business card powered by TAP&GO.';
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      images: card.avatar_url ? [{ url: card.avatar_url }] : undefined,
+    },
+  };
 }
 
 export default async function Page({ params }: PageProps) {
   const { slug } = await params;
+  const card = await getCardBySlug(slug);
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-  if (!supabaseUrl || !supabaseKey) {
-    throw new Error('Missing Supabase environment variables');
-  }
-
-  const supabase = createClient(supabaseUrl, supabaseKey);
-
-  const { data: card, error } = await supabase
-    .from('nfc_cards')
-    .select('*')
-    .eq('slug', slug)
-    .single();
-
-  if (error || !card) {
+  if (!card) {
     notFound();
   }
 
-  const displayName = card.full_name || card.name || card.slug;
-  const bgColor = card.bg_color || '#0E0E11';
-  const primaryColor = card.primary_color || '#E18DA4';
-  const phoneInternational = normalizePhone(card.whatsapp);
-  const waLink = whatsappUrl(card.whatsapp);
+  const primaryColor = normalizeHex(card.primary_color, '#D4AF37');
+  const bgColor = normalizeHex(card.bg_color, '#0B0C10');
+  const displayName = (card.full_name || card.slug).trim();
+  const subtitle = (card.role || card.title || card.company || '').trim();
+  const avatarUrl = card.avatar_url?.trim() || null;
+  const initial = displayName.charAt(0).toUpperCase() || 'T';
 
-  const igLink = cleanUrl(card.instagram);
-  const snapLink = cleanUrl(card.snapchat);
-  const fbLink = cleanUrl(card.facebook);
-  const ttLink = cleanUrl(card.tiktok);
-  const webLink = cleanUrl(card.website);
-  const reviewsLink = cleanUrl(card.google_reviews);
-
-  const links = [
-    waLink
-      ? {
-          key: 'whatsapp' as SocialKey,
-          label: 'WhatsApp',
-          sublabel: card.whatsapp || 'Direct message',
-          href: waLink,
-          featured: true,
-        }
-      : null,
-    igLink
-      ? {
-          key: 'instagram' as SocialKey,
-          label: 'Instagram',
-          sublabel: 'Social profile',
-          href: igLink,
-          featured: false,
-        }
-      : null,
-    snapLink
-      ? {
-          key: 'snapchat' as SocialKey,
-          label: 'Snapchat',
-          sublabel: 'Quick add',
-          href: snapLink,
-          featured: false,
-        }
-      : null,
-    fbLink
-      ? {
-          key: 'facebook' as SocialKey,
-          label: 'Facebook',
-          sublabel: 'Official page',
-          href: fbLink,
-          featured: false,
-        }
-      : null,
-    ttLink
-      ? {
-          key: 'tiktok' as SocialKey,
-          label: 'TikTok',
-          sublabel: 'Short videos',
-          href: ttLink,
-          featured: false,
-        }
-      : null,
-    webLink
-      ? {
-          key: 'website' as SocialKey,
-          label: 'Website',
-          sublabel: 'Explore more',
-          href: webLink,
-          featured: false,
-        }
-      : null,
-    reviewsLink
-      ? {
-          key: 'google_reviews' as SocialKey,
-          label: 'Google Reviews',
-          sublabel: 'Rate & review',
-          href: reviewsLink,
-          featured: false,
-        }
-      : null,
-  ].filter(Boolean) as {
-    key: SocialKey;
+  const links: Array<{
+    key: string;
     label: string;
-    sublabel: string;
     href: string;
-    featured: boolean;
-  }[];
+    icon: string;
+  }> = [];
 
-  const initials = String(displayName)
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() || '')
-    .join('');
+  const whatsappUrl = cleanWhatsAppUrl(card.whatsapp);
+  if (whatsappUrl) {
+    links.push({ key: 'whatsapp', label: 'WhatsApp', href: whatsappUrl, icon: ICON_MAP.whatsapp });
+  }
+
+  const instagramUrl = cleanUrl(card.instagram);
+  if (instagramUrl) {
+    links.push({ key: 'instagram', label: 'Instagram', href: instagramUrl, icon: ICON_MAP.instagram });
+  }
+
+  const facebookUrl = cleanUrl(card.facebook);
+  if (facebookUrl) {
+    links.push({ key: 'facebook', label: 'Facebook', href: facebookUrl, icon: ICON_MAP.facebook });
+  }
+
+  const tiktokUrl = cleanUrl(card.tiktok);
+  if (tiktokUrl) {
+    links.push({ key: 'tiktok', label: 'TikTok', href: tiktokUrl, icon: ICON_MAP.tiktok });
+  }
+
+  const snapchatUrl = cleanUrl(card.snapchat);
+  if (snapchatUrl) {
+    links.push({ key: 'snapchat', label: 'Snapchat', href: snapchatUrl, icon: ICON_MAP.snapchat });
+  }
+
+  const linkedinUrl = cleanUrl(card.linkedin);
+  if (linkedinUrl) {
+    links.push({ key: 'linkedin', label: 'LinkedIn', href: linkedinUrl, icon: ICON_MAP.linkedin });
+  }
+
+  const youtubeUrl = cleanUrl(card.youtube);
+  if (youtubeUrl) {
+    links.push({ key: 'youtube', label: 'YouTube', href: youtubeUrl, icon: ICON_MAP.youtube });
+  }
+
+  const websiteUrl = cleanUrl(card.website);
+  if (websiteUrl) {
+    links.push({ key: 'website', label: 'Website', href: websiteUrl, icon: ICON_MAP.website });
+  }
+
+  const googleReviewsUrl = cleanUrl(card.google_reviews);
+  if (googleReviewsUrl) {
+    links.push({
+      key: 'google_reviews',
+      label: 'Google Reviews',
+      href: googleReviewsUrl,
+      icon: ICON_MAP.google_reviews,
+    });
+  }
+
+  if (card.email?.trim()) {
+    links.push({
+      key: 'email',
+      label: 'Email',
+      href: `mailto:${card.email.trim()}`,
+      icon: ICON_MAP.email,
+    });
+  }
+
+  if (card.phone?.trim()) {
+    links.push({
+      key: 'phone',
+      label: 'Call',
+      href: `tel:${card.phone.trim()}`,
+      icon: ICON_MAP.phone,
+    });
+  }
 
   return (
     <main
-      dir="ltr"
+      className="min-h-screen w-full px-4 py-10 text-[#F6F6F8] flex items-center justify-center"
       style={{
-        minHeight: '100vh',
         backgroundColor: bgColor,
-        backgroundImage: `
-          radial-gradient(ellipse 80% 45% at 50% -10%, ${primaryColor}36, transparent 70%),
-          linear-gradient(180deg, rgba(255,255,255,0.02) 0%, transparent 100%)
-        `,
-        color: '#F6F6F8',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '32px 16px',
-        fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        backgroundImage: `radial-gradient(circle at top, ${primaryColor}22, transparent 58%)`,
       }}
     >
       <article
-        style={{
-          width: '100%',
-          maxWidth: '420px',
-          borderRadius: '32px',
-          overflow: 'hidden',
-          background: 'linear-gradient(180deg, rgba(26,26,32,0.88) 0%, rgba(15,15,19,0.95) 100%)',
-          border: '1px solid rgba(255,255,255,0.09)',
-          boxShadow: `0 30px 90px rgba(0,0,0,0.65), 0 0 0 1px ${primaryColor}1A inset`,
-          backdropFilter: 'blur(20px)',
-        }}
+        className="w-full max-w-md rounded-[28px] border bg-[#12141A]/90 p-7 shadow-2xl backdrop-blur-md"
+        style={{ borderColor: `${primaryColor}45` }}
       >
-        <div
-          style={{
-            height: '4px',
-            width: '100%',
-            background: `linear-gradient(90deg, transparent, ${primaryColor}, transparent)`,
-          }}
-        />
-
-        <div style={{ padding: '28px 24px 26px', display: 'flex', flexDirection: 'column', gap: '22px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span
-              style={{
-                fontSize: '11px',
-                fontWeight: 800,
-                letterSpacing: '0.22em',
-                color: primaryColor,
-                textTransform: 'uppercase',
-              }}
-            >
-              TAP&amp;GO
-            </span>
-            <span
-              style={{
-                fontSize: '11px',
-                color: 'rgba(246,246,248,0.45)',
-                letterSpacing: '0.08em',
-                textTransform: 'uppercase',
-              }}
-            >
-              Digital Card
-            </span>
-          </div>
-
-          <header
+        <header className="flex flex-col items-center text-center">
+          <div
+            className="relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-3xl border-2 bg-[#0B0C10] shadow-lg"
             style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              textAlign: 'center',
-              gap: '14px',
+              borderColor: primaryColor,
+              boxShadow: `0 0 28px ${primaryColor}26`,
             }}
           >
-            <div
-              style={{
-                width: '92px',
-                height: '92px',
-                borderRadius: '28px',
-                padding: '3px',
-                background: `linear-gradient(145deg, ${primaryColor}, rgba(255,255,255,0.18))`,
-                boxShadow: `0 18px 40px ${primaryColor}2E`,
-              }}
+            {avatarUrl ? (
+              <img
+                src={avatarUrl}
+                alt={displayName}
+                className="h-full w-full scale-110 object-cover"
+              />
+            ) : (
+              <span
+                className="text-4xl font-semibold tracking-wide"
+                style={{ color: primaryColor }}
+              >
+                {initial}
+              </span>
+            )}
+          </div>
+
+          <h1 className="mt-5 text-2xl font-semibold tracking-wide text-[#F6F6F8]">
+            {displayName}
+          </h1>
+
+          {subtitle ? (
+            <p
+              className="mt-1.5 text-xs font-medium uppercase tracking-[0.2em]"
+              style={{ color: primaryColor }}
             >
-              <div
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  borderRadius: '25px',
-                  backgroundColor: '#141418',
-                  color: primaryColor,
-                  display: 'grid',
-                  placeItems: 'center',
-                  fontSize: '30px',
-                  fontWeight: 800,
-                  letterSpacing: '-0.03em',
-                }}
-              >
-                {initials || 'TG'}
-              </div>
-            </div>
+              {subtitle}
+            </p>
+          ) : null}
 
-            <div style={{ maxWidth: '340px' }}>
-              <h1
-                style={{
-                  margin: 0,
-                  fontSize: '26px',
-                  fontWeight: 800,
-                  letterSpacing: '-0.025em',
-                  lineHeight: 1.2,
-                }}
-              >
-                {displayName}
-              </h1>
-              {card.role_title && (
-                <p
-                  style={{
-                    margin: '6px 0 0',
-                    fontSize: '13px',
-                    fontWeight: 600,
-                    color: primaryColor,
-                    letterSpacing: '0.02em',
-                  }}
-                >
-                  {card.role_title}
-                </p>
-              )}
-              {card.bio && (
-                <p
-                  style={{
-                    margin: '8px 0 0',
-                    fontSize: '13px',
-                    lineHeight: 1.65,
-                    color: 'rgba(246,246,248,0.68)',
-                  }}
-                >
-                  {card.bio}
-                </p>
-              )}
-            </div>
-          </header>
+          {card.bio?.trim() ? (
+            <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#F6F6F8]/75">
+              {card.bio.trim()}
+            </p>
+          ) : null}
+        </header>
 
+        <section className="mt-6">
           <CardActions
-            fullName={displayName}
             slug={card.slug}
-            phone={phoneInternational ? `+${phoneInternational}` : card.whatsapp || ''}
-            website={webLink || igLink || ''}
+            fullName={displayName}
+            phone={card.phone || card.whatsapp || ''}
+            website={websiteUrl || instagramUrl || ''}
             accentColor={primaryColor}
           />
+        </section>
 
-          <div style={{ height: '1px', backgroundColor: 'rgba(255,255,255,0.07)' }} />
-
-          <section style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        {links.length > 0 ? (
+          <section className="mt-6 flex flex-col gap-3" aria-label="Social and contact links">
             {links.map((item) => (
               <a
                 key={item.key}
                 href={item.href}
-                target="_blank"
-                rel="noreferrer"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  padding: '13px 15px',
-                  borderRadius: '18px',
-                  textDecoration: 'none',
-                  background: item.featured
-                    ? `linear-gradient(135deg, ${primaryColor}, ${primaryColor}CC)`
-                    : 'rgba(255,255,255,0.035)',
-                  color: item.featured ? '#101014' : '#F6F6F8',
-                  border: item.featured ? 'none' : '1px solid rgba(255,255,255,0.08)',
-                }}
+                target={item.key === 'email' || item.key === 'phone' ? undefined : '_blank'}
+                rel={item.key === 'email' || item.key === 'phone' ? undefined : 'noopener noreferrer'}
+                className="group flex items-center justify-between rounded-2xl border border-white/10 bg-[#171A22]/90 px-4 py-3.5 transition-all duration-200 hover:-translate-y-0.5"
+                style={{ borderColor: `${primaryColor}2E` }}
               >
-                <span style={{ display: 'flex', alignItems: 'center', gap: '13px' }}>
-                  <span
-                    style={{
-                      width: '36px',
-                      height: '36px',
-                      borderRadius: '11px',
-                      backgroundColor: '#FFFFFF',
-                      display: 'grid',
-                      placeItems: 'center',
-                      flexShrink: 0,
-                    }}
-                  >
+                <span className="flex items-center gap-3.5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-black/40 p-1.5">
                     <img
-                      src={ICON_PATHS[item.key]}
+                      src={item.icon}
                       alt={item.label}
-                      width={22}
-                      height={22}
-                      style={{ width: '22px', height: '22px', objectFit: 'contain' }}
+                      className="h-full w-full object-contain"
                     />
                   </span>
-
-                  <span style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
-                    <span style={{ fontSize: '14.5px', fontWeight: 700, lineHeight: 1.2 }}>
-                      {item.label}
-                    </span>
-                    <span
-                      style={{
-                        fontSize: '11.5px',
-                        marginTop: '2px',
-                        opacity: item.featured ? 0.78 : 0.58,
-                      }}
-                    >
-                      {item.sublabel}
-                    </span>
+                  <span className="text-sm font-medium tracking-wide text-[#F6F6F8]">
+                    {item.label}
                   </span>
                 </span>
 
                 <span
-                  aria-hidden="true"
-                  style={{
-                    fontSize: '15px',
-                    fontWeight: 700,
-                    opacity: item.featured ? 0.9 : 0.55,
-                  }}
+                  className="text-xs font-medium transition-transform duration-200 group-hover:translate-x-0.5"
+                  style={{ color: primaryColor }}
                 >
-                  ↗
+                  Open →
                 </span>
               </a>
             ))}
           </section>
+        ) : null}
 
-          <footer
-            style={{
-              paddingTop: '4px',
-              textAlign: 'center',
-              fontSize: '11px',
-              fontWeight: 700,
-              letterSpacing: '0.2em',
-              color: 'rgba(246,246,248,0.35)',
-              textTransform: 'uppercase',
-            }}
+        <footer className="mt-8 border-t border-white/10 pt-5 text-center">
+          <p
+            className="text-[11px] font-medium tracking-[0.28em]"
+            style={{ color: 'rgba(246,246,248,0.35)', textTransform: 'uppercase' }}
           >
             TAP&amp;GO
-          </footer>
-        </div>
+          </p>
+        </footer>
       </article>
     </main>
   );
