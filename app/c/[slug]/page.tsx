@@ -24,7 +24,7 @@ const ICON_PATHS: Record<SocialKey, string> = {
   facebook: '/icons/facebook.png',
   tiktok: '/icons/tiktok.png',
   website: '/icons/website.png',
-  google_reviews: '/icons/google_reviews.png',
+  google_reviews: '/icons/google.png',
 };
 
 function cleanUrl(url?: string | null) {
@@ -70,7 +70,7 @@ export default async function Page({ params }: PageProps) {
   }
 
   const displayName = card.full_name || card.name || card.slug;
-  const bgColor = card.bg_color || '#121215';
+  const bgColor = card.bg_color || '#0E0E11';
   const primaryColor = card.primary_color || '#E18DA4';
   const phoneInternational = normalizePhone(card.whatsapp);
   const waLink = whatsappUrl(card.whatsapp);
@@ -86,8 +86,8 @@ export default async function Page({ params }: PageProps) {
     waLink
       ? {
           key: 'whatsapp' as SocialKey,
-          label: 'واتساب',
-          sublabel: card.whatsapp || '',
+          label: 'WhatsApp',
+          sublabel: card.whatsapp || 'Direct message',
           href: waLink,
           featured: true,
         }
@@ -95,8 +95,8 @@ export default async function Page({ params }: PageProps) {
     igLink
       ? {
           key: 'instagram' as SocialKey,
-          label: 'إنستغرام',
-          sublabel: 'ملف الحساب',
+          label: 'Instagram',
+          sublabel: 'Social profile',
           href: igLink,
           featured: false,
         }
@@ -104,8 +104,8 @@ export default async function Page({ params }: PageProps) {
     snapLink
       ? {
           key: 'snapchat' as SocialKey,
-          label: 'سناب شات',
-          sublabel: 'إضافة مباشرة',
+          label: 'Snapchat',
+          sublabel: 'Quick add',
           href: snapLink,
           featured: false,
         }
@@ -113,8 +113,8 @@ export default async function Page({ params }: PageProps) {
     fbLink
       ? {
           key: 'facebook' as SocialKey,
-          label: 'فيسبوك',
-          sublabel: 'الصفحة الرسمية',
+          label: 'Facebook',
+          sublabel: 'Official page',
           href: fbLink,
           featured: false,
         }
@@ -122,8 +122,8 @@ export default async function Page({ params }: PageProps) {
     ttLink
       ? {
           key: 'tiktok' as SocialKey,
-          label: 'تيك توك',
-          sublabel: 'الفيديوهات',
+          label: 'TikTok',
+          sublabel: 'Short videos',
           href: ttLink,
           featured: false,
         }
@@ -131,8 +131,8 @@ export default async function Page({ params }: PageProps) {
     webLink
       ? {
           key: 'website' as SocialKey,
-          label: 'الموقع الإلكتروني',
-          sublabel: 'زيارة الموقع',
+          label: 'Website',
+          sublabel: 'Explore more',
           href: webLink,
           featured: false,
         }
@@ -140,8 +140,8 @@ export default async function Page({ params }: PageProps) {
     reviewsLink
       ? {
           key: 'google_reviews' as SocialKey,
-          label: 'تقييمات جوجل',
-          sublabel: 'اترك تقييماً',
+          label: 'Google Reviews',
+          sublabel: 'Rate & review',
           href: reviewsLink,
           featured: false,
         }
@@ -163,233 +163,241 @@ export default async function Page({ params }: PageProps) {
 
   return (
     <main
-      dir="rtl"
+      dir="ltr"
       style={{
         minHeight: '100vh',
-        background: `linear-gradient(180deg, ${primaryColor}22 0%, ${bgColor} 38%, ${bgColor} 100%)`,
-        color: '#F5F5F7',
+        backgroundColor: bgColor,
+        backgroundImage: `
+          radial-gradient(ellipse 80% 45% at 50% -10%, ${primaryColor}36, transparent 70%),
+          linear-gradient(180deg, rgba(255,255,255,0.02) 0%, transparent 100%)
+        `,
+        color: '#F6F6F8',
         display: 'flex',
-        flexDirection: 'column',
         alignItems: 'center',
-        padding: '28px 16px 40px',
-        fontFamily: 'system-ui, -apple-system, sans-serif',
+        justifyContent: 'center',
+        padding: '32px 16px',
+        fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
       }}
     >
-      <div
+      <article
         style={{
           width: '100%',
-          maxWidth: '410px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '20px',
+          maxWidth: '420px',
+          borderRadius: '32px',
+          overflow: 'hidden',
+          background: 'linear-gradient(180deg, rgba(26,26,32,0.88) 0%, rgba(15,15,19,0.95) 100%)',
+          border: '1px solid rgba(255,255,255,0.09)',
+          boxShadow: `0 30px 90px rgba(0,0,0,0.65), 0 0 0 1px ${primaryColor}1A inset`,
+          backdropFilter: 'blur(20px)',
         }}
       >
         <div
           style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
+            height: '4px',
+            width: '100%',
+            background: `linear-gradient(90deg, transparent, ${primaryColor}, transparent)`,
           }}
-        >
-          <span
-            style={{
-              fontSize: '12px',
-              fontWeight: 800,
-              letterSpacing: '0.18em',
-              textTransform: 'uppercase',
-              padding: '6px 14px',
-              borderRadius: '999px',
-              color: primaryColor,
-              backgroundColor: 'rgba(255,255,255,0.05)',
-              border: `1px solid ${primaryColor}40`,
-            }}
-          >
-            TAP&amp;GO
-          </span>
-        </div>
-
-        <header
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            textAlign: 'center',
-            gap: '12px',
-          }}
-        >
-          <div
-            style={{
-              width: '88px',
-              height: '88px',
-              borderRadius: '28px',
-              background: `linear-gradient(135deg, ${primaryColor}, ${primaryColor}B8)`,
-              color: '#121215',
-              display: 'grid',
-              placeItems: 'center',
-              fontSize: '30px',
-              fontWeight: 900,
-              boxShadow: `0 16px 36px ${primaryColor}33`,
-            }}
-          >
-            {initials || 'TG'}
-          </div>
-
-          <div>
-            <h1 style={{ margin: 0, fontSize: '28px', fontWeight: 800 }}>{displayName}</h1>
-            {card.role_title && (
-              <p
-                style={{
-                  margin: '6px 0 0',
-                  color: primaryColor,
-                  fontSize: '14px',
-                  fontWeight: 600,
-                }}
-              >
-                {card.role_title}
-              </p>
-            )}
-            {card.bio && (
-              <p
-                style={{
-                  margin: '8px 0 0',
-                  color: 'rgba(245,245,247,0.72)',
-                  fontSize: '14px',
-                  lineHeight: 1.6,
-                }}
-              >
-                {card.bio}
-              </p>
-            )}
-          </div>
-
-          {links.length > 0 && (
-            <div
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                justifyContent: 'center',
-                gap: '10px',
-                marginTop: '4px',
-              }}
-            >
-              {links.map((item) => (
-                <a
-                  key={`quick-${item.key}`}
-                  href={item.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={item.label}
-                  title={item.label}
-                  style={{
-                    width: '44px',
-                    height: '44px',
-                    borderRadius: '14px',
-                    backgroundColor: 'rgba(255,255,255,0.07)',
-                    border: '1px solid rgba(255,255,255,0.12)',
-                    display: 'grid',
-                    placeItems: 'center',
-                    textDecoration: 'none',
-                  }}
-                >
-                  <img
-                    src={ICON_PATHS[item.key]}
-                    alt={item.label}
-                    width={22}
-                    height={22}
-                    style={{
-                      width: '22px',
-                      height: '22px',
-                      objectFit: 'contain',
-                      borderRadius: '6px',
-                      backgroundColor: '#FFFFFF',
-                      padding: '2px',
-                    }}
-                  />
-                </a>
-              ))}
-            </div>
-          )}
-        </header>
-
-        <CardActions
-          fullName={displayName}
-          slug={card.slug}
-          phone={phoneInternational ? `+${phoneInternational}` : card.whatsapp || ''}
-          website={webLink || igLink || ''}
-          accentColor={primaryColor}
         />
 
-        <section style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          {links.map((item) => (
-            <a
-              key={item.key}
-              href={item.href}
-              target="_blank"
-              rel="noreferrer"
+        <div style={{ padding: '28px 24px 26px', display: 'flex', flexDirection: 'column', gap: '22px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span
               style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '14px 16px',
-                borderRadius: '18px',
-                textDecoration: 'none',
-                backgroundColor: item.featured ? primaryColor : 'rgba(255,255,255,0.05)',
-                color: item.featured ? '#121215' : '#F5F5F7',
-                border: item.featured ? 'none' : '1px solid rgba(255,255,255,0.09)',
+                fontSize: '11px',
+                fontWeight: 800,
+                letterSpacing: '0.22em',
+                color: primaryColor,
+                textTransform: 'uppercase',
               }}
             >
-              <span style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <img
-                  src={ICON_PATHS[item.key]}
-                  alt={item.label}
-                  width={26}
-                  height={26}
+              TAP&amp;GO
+            </span>
+            <span
+              style={{
+                fontSize: '11px',
+                color: 'rgba(246,246,248,0.45)',
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase',
+              }}
+            >
+              Digital Card
+            </span>
+          </div>
+
+          <header
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              textAlign: 'center',
+              gap: '14px',
+            }}
+          >
+            <div
+              style={{
+                width: '92px',
+                height: '92px',
+                borderRadius: '28px',
+                padding: '3px',
+                background: `linear-gradient(145deg, ${primaryColor}, rgba(255,255,255,0.18))`,
+                boxShadow: `0 18px 40px ${primaryColor}2E`,
+              }}
+            >
+              <div
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  borderRadius: '25px',
+                  backgroundColor: '#141418',
+                  color: primaryColor,
+                  display: 'grid',
+                  placeItems: 'center',
+                  fontSize: '30px',
+                  fontWeight: 800,
+                  letterSpacing: '-0.03em',
+                }}
+              >
+                {initials || 'TG'}
+              </div>
+            </div>
+
+            <div style={{ maxWidth: '340px' }}>
+              <h1
+                style={{
+                  margin: 0,
+                  fontSize: '26px',
+                  fontWeight: 800,
+                  letterSpacing: '-0.025em',
+                  lineHeight: 1.2,
+                }}
+              >
+                {displayName}
+              </h1>
+              {card.role_title && (
+                <p
                   style={{
-                    width: '26px',
-                    height: '26px',
-                    objectFit: 'contain',
-                    borderRadius: '8px',
-                    backgroundColor: '#FFFFFF',
-                    padding: '3px',
+                    margin: '6px 0 0',
+                    fontSize: '13px',
+                    fontWeight: 600,
+                    color: primaryColor,
+                    letterSpacing: '0.02em',
                   }}
-                />
-                <span style={{ display: 'flex', flexDirection: 'column', textAlign: 'right' }}>
-                  <span style={{ fontWeight: 700, fontSize: '15px', lineHeight: 1.2 }}>
-                    {item.label}
+                >
+                  {card.role_title}
+                </p>
+              )}
+              {card.bio && (
+                <p
+                  style={{
+                    margin: '8px 0 0',
+                    fontSize: '13px',
+                    lineHeight: 1.65,
+                    color: 'rgba(246,246,248,0.68)',
+                  }}
+                >
+                  {card.bio}
+                </p>
+              )}
+            </div>
+          </header>
+
+          <CardActions
+            fullName={displayName}
+            slug={card.slug}
+            phone={phoneInternational ? `+${phoneInternational}` : card.whatsapp || ''}
+            website={webLink || igLink || ''}
+            accentColor={primaryColor}
+          />
+
+          <div style={{ height: '1px', backgroundColor: 'rgba(255,255,255,0.07)' }} />
+
+          <section style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            {links.map((item) => (
+              <a
+                key={item.key}
+                href={item.href}
+                target="_blank"
+                rel="noreferrer"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: '13px 15px',
+                  borderRadius: '18px',
+                  textDecoration: 'none',
+                  background: item.featured
+                    ? `linear-gradient(135deg, ${primaryColor}, ${primaryColor}CC)`
+                    : 'rgba(255,255,255,0.035)',
+                  color: item.featured ? '#101014' : '#F6F6F8',
+                  border: item.featured ? 'none' : '1px solid rgba(255,255,255,0.08)',
+                }}
+              >
+                <span style={{ display: 'flex', alignItems: 'center', gap: '13px' }}>
+                  <span
+                    style={{
+                      width: '36px',
+                      height: '36px',
+                      borderRadius: '11px',
+                      backgroundColor: '#FFFFFF',
+                      display: 'grid',
+                      placeItems: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <img
+                      src={ICON_PATHS[item.key]}
+                      alt={item.label}
+                      width={22}
+                      height={22}
+                      style={{ width: '22px', height: '22px', objectFit: 'contain' }}
+                    />
                   </span>
-                  {item.sublabel && (
+
+                  <span style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
+                    <span style={{ fontSize: '14.5px', fontWeight: 700, lineHeight: 1.2 }}>
+                      {item.label}
+                    </span>
                     <span
                       style={{
-                        fontSize: '12px',
-                        opacity: item.featured ? 0.8 : 0.65,
+                        fontSize: '11.5px',
                         marginTop: '2px',
+                        opacity: item.featured ? 0.78 : 0.58,
                       }}
                     >
                       {item.sublabel}
                     </span>
-                  )}
+                  </span>
                 </span>
-              </span>
-              <span aria-hidden="true" style={{ fontSize: '16px', fontWeight: 700 }}>
-                →
-              </span>
-            </a>
-          ))}
-        </section>
 
-        <footer
-          style={{
-            marginTop: '6px',
-            textAlign: 'center',
-            fontSize: '12px',
-            fontWeight: 700,
-            letterSpacing: '0.12em',
-            color: 'rgba(245,245,247,0.45)',
-          }}
-        >
-          TAP&amp;GO
-        </footer>
-      </div>
+                <span
+                  aria-hidden="true"
+                  style={{
+                    fontSize: '15px',
+                    fontWeight: 700,
+                    opacity: item.featured ? 0.9 : 0.55,
+                  }}
+                >
+                  ↗
+                </span>
+              </a>
+            ))}
+          </section>
+
+          <footer
+            style={{
+              paddingTop: '4px',
+              textAlign: 'center',
+              fontSize: '11px',
+              fontWeight: 700,
+              letterSpacing: '0.2em',
+              color: 'rgba(246,246,248,0.35)',
+              textTransform: 'uppercase',
+            }}
+          >
+            TAP&amp;GO
+          </footer>
+        </div>
+      </article>
     </main>
   );
 }
