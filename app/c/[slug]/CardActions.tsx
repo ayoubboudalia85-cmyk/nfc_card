@@ -75,69 +75,67 @@ export default function CardActions({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
         <button
           type="button"
           onClick={handleSaveVCard}
           style={{
-            padding: '13px 14px',
-            borderRadius: '16px',
-            border: 'none',
-            backgroundColor: 'rgba(255,255,255,0.1)',
-            color: '#F5F5F7',
+            padding: '12px 10px',
+            borderRadius: '14px',
+            border: `1px solid ${accentColor}66`,
+            backgroundColor: `${accentColor}1A`,
+            color: '#F6F6F8',
             fontWeight: 700,
-            fontSize: '14px',
+            fontSize: '12.5px',
             cursor: 'pointer',
-            boxShadow: `inset 0 0 0 1px ${accentColor}88`,
           }}
         >
-          حفظ جهة الاتصال
+          Save Contact
         </button>
 
         <button
           type="button"
           onClick={handleCopyLink}
           style={{
-            padding: '13px 14px',
-            borderRadius: '16px',
-            border: '1px solid rgba(255,255,255,0.12)',
+            padding: '12px 10px',
+            borderRadius: '14px',
+            border: '1px solid rgba(255,255,255,0.1)',
             backgroundColor: 'rgba(255,255,255,0.04)',
-            color: '#F5F5F7',
+            color: '#F6F6F8',
             fontWeight: 700,
-            fontSize: '14px',
+            fontSize: '12.5px',
             cursor: 'pointer',
           }}
         >
-          {copied ? 'تم النسخ ✓' : 'نسخ الرابط'}
+          {copied ? 'Copied ✓' : 'Copy Link'}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setShowQr((prev) => !prev)}
+          style={{
+            padding: '12px 10px',
+            borderRadius: '14px',
+            border: `1px solid ${showQr ? accentColor : 'rgba(255,255,255,0.1)'}`,
+            backgroundColor: showQr ? `${accentColor}26` : 'rgba(255,255,255,0.04)',
+            color: showQr ? accentColor : '#F6F6F8',
+            fontWeight: 700,
+            fontSize: '12.5px',
+            cursor: 'pointer',
+          }}
+        >
+          {showQr ? 'Hide QR' : 'QR Code'}
         </button>
       </div>
-
-      <button
-        type="button"
-        onClick={() => setShowQr((prev) => !prev)}
-        style={{
-          width: '100%',
-          padding: '12px 14px',
-          borderRadius: '16px',
-          border: `1px solid ${accentColor}55`,
-          backgroundColor: showQr ? `${accentColor}1F` : 'rgba(255,255,255,0.04)',
-          color: '#F5F5F7',
-          fontWeight: 700,
-          fontSize: '14px',
-          cursor: 'pointer',
-        }}
-      >
-        {showQr ? 'إخفاء رمز QR' : 'إظهار رمز QR'}
-      </button>
 
       {showQr && cardUrl && (
         <div
           style={{
-            marginTop: '2px',
+            marginTop: '4px',
             padding: '20px 16px',
             borderRadius: '20px',
-            backgroundColor: 'rgba(255,255,255,0.05)',
-            border: '1px solid rgba(255,255,255,0.12)',
+            backgroundColor: 'rgba(255,255,255,0.035)',
+            border: '1px solid rgba(255,255,255,0.09)',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -148,25 +146,25 @@ export default function CardActions({
             ref={qrWrapperRef}
             style={{
               backgroundColor: '#FFFFFF',
-              padding: '14px',
-              borderRadius: '18px',
+              padding: '12px',
+              borderRadius: '16px',
               display: 'grid',
               placeItems: 'center',
             }}
           >
             <QRCodeCanvas
               value={cardUrl}
-              size={172}
+              size={168}
               bgColor="#FFFFFF"
-              fgColor="#121215"
+              fgColor="#101014"
               level="H"
             />
           </div>
 
           <span
             style={{
-              fontSize: '12px',
-              color: 'rgba(245,245,247,0.68)',
+              fontSize: '11.5px',
+              color: 'rgba(246,246,248,0.62)',
               wordBreak: 'break-all',
               textAlign: 'center',
             }}
@@ -178,17 +176,17 @@ export default function CardActions({
             type="button"
             onClick={handleDownloadQr}
             style={{
-              padding: '9px 16px',
+              padding: '9px 18px',
               borderRadius: '12px',
               border: 'none',
               backgroundColor: accentColor,
-              color: '#121215',
+              color: '#101014',
               fontWeight: 800,
-              fontSize: '13px',
+              fontSize: '12.5px',
               cursor: 'pointer',
             }}
           >
-            تحميل QR (PNG)
+            Download QR (PNG)
           </button>
         </div>
       )}
