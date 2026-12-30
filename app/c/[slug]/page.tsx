@@ -301,7 +301,11 @@ export default async function Page({ params }: PageProps) {
                 style={{ borderColor: `${primaryColor}2E` }}
               >
                 <span className="flex items-center gap-3.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-black/40 p-1.5">
+                  <span
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl p-1.5 ${
+                      item.key === 'tiktok' ? 'bg-white' : 'bg-black/40'
+                    }`}
+                  >
                     <img
                       src={item.icon}
                       alt={item.label}
@@ -329,7 +333,7 @@ export default async function Page({ params }: PageProps) {
             className="text-[11px] font-medium tracking-[0.28em]"
             style={{ color: 'rgba(246,246,248,0.35)', textTransform: 'uppercase' }}
           >
-            TAP&amp;GO
+            TAP&GO
           </p>
         </footer>
       </article>
