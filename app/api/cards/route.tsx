@@ -1,18 +1,19 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 
 const HEX_REGEX = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
 
-export async function PATCH(
-  request: Request,
-  context: { params: Promise<{ slug: string }> }
-) {
+export async function PATCH(request: NextRequest) {
   try {
-    const { slug } = await context.params;
     const body = await request.json();
 
+    const slug = String(body?.slug ?? '').trim();
     const primaryColor = String(body?.primary_color ?? '').trim();
     const bgColor = String(body?.bg_color ?? '').trim();
+
+    if (!slug) {
+      return NextResponse.json({ error: 'Missing slug' }, { status: 400 });
+    }
 
     if (!HEX_REGEX.test(primaryColor) || !HEX_REGEX.test(bgColor)) {
       return NextResponse.json({ error: 'Invalid color format' }, { status: 400 });
