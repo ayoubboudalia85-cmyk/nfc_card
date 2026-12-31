@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { createClient } from '@supabase/supabase-js';
-import CardActions from './CardActions';
+import CardThemeShell from './CardThemeShell';
 
 export const dynamic = 'force-dynamic';
 
@@ -84,7 +84,7 @@ function cleanWhatsAppUrl(raw?: string | null): string | null {
   return `https://wa.me/${digits}`;
 }
 
-function normalizeHex(raw?: string | null, fallback = '#D4AF37'): string {
+function normalizeHex(raw?: string | null, fallback = '#36A14A'): string {
   if (!raw) return fallback;
   const trimmed = raw.trim();
   if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(trimmed)) {
@@ -141,8 +141,8 @@ export default async function Page({ params }: PageProps) {
     notFound();
   }
 
-  const primaryColor = normalizeHex(card.primary_color, '#D4AF37');
-  const bgColor = normalizeHex(card.bg_color, '#0B0C10');
+  const primaryColor = normalizeHex(card.primary_color, '#36A14A');
+  const bgColor = normalizeHex(card.bg_color, '#0E2412');
   const displayName = (card.full_name || card.slug).trim();
   const subtitle = (card.role || card.title || card.company || '').trim();
   const avatarUrl = card.avatar_url?.trim() || null;
@@ -224,119 +224,18 @@ export default async function Page({ params }: PageProps) {
   }
 
   return (
-    <main
-      className="min-h-screen w-full px-4 py-10 text-[#F6F6F8] flex items-center justify-center"
-      style={{
-        backgroundColor: bgColor,
-        backgroundImage: `radial-gradient(circle at top, ${primaryColor}22, transparent 58%)`,
-      }}
-    >
-      <article
-        className="w-full max-w-md rounded-[28px] border bg-[#12141A]/90 p-7 shadow-2xl backdrop-blur-md"
-        style={{ borderColor: `${primaryColor}45` }}
-      >
-        <header className="flex flex-col items-center text-center">
-          <div
-            className="relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-3xl border-2 bg-[#0B0C10] shadow-lg"
-            style={{
-              borderColor: primaryColor,
-              boxShadow: `0 0 28px ${primaryColor}26`,
-            }}
-          >
-            {avatarUrl ? (
-              <img
-                src={avatarUrl}
-                alt={displayName}
-                className="h-full w-full scale-110 object-cover"
-              />
-            ) : (
-              <span
-                className="text-4xl font-semibold tracking-wide"
-                style={{ color: primaryColor }}
-              >
-                {initial}
-              </span>
-            )}
-          </div>
-
-          <h1 className="mt-5 text-2xl font-semibold tracking-wide text-[#F6F6F8]">
-            {displayName}
-          </h1>
-
-          {subtitle ? (
-            <p
-              className="mt-1.5 text-xs font-medium uppercase tracking-[0.2em]"
-              style={{ color: primaryColor }}
-            >
-              {subtitle}
-            </p>
-          ) : null}
-
-          {card.bio?.trim() ? (
-            <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#F6F6F8]/75">
-              {card.bio.trim()}
-            </p>
-          ) : null}
-        </header>
-
-        <section className="mt-6">
-          <CardActions
-            slug={card.slug}
-            fullName={displayName}
-            phone={card.phone || card.whatsapp || ''}
-            website={websiteUrl || instagramUrl || ''}
-            accentColor={primaryColor}
-          />
-        </section>
-
-        {links.length > 0 ? (
-          <section className="mt-6 flex flex-col gap-3" aria-label="Social and contact links">
-            {links.map((item) => (
-              <a
-                key={item.key}
-                href={item.href}
-                target={item.key === 'email' || item.key === 'phone' ? undefined : '_blank'}
-                rel={item.key === 'email' || item.key === 'phone' ? undefined : 'noopener noreferrer'}
-                className="group flex items-center justify-between rounded-2xl border border-white/10 bg-[#171A22]/90 px-4 py-3.5 transition-all duration-200 hover:-translate-y-0.5"
-                style={{ borderColor: `${primaryColor}2E` }}
-              >
-                <span className="flex items-center gap-3.5">
-                  <span
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl p-1.5 ${
-                      item.key === 'tiktok' ? 'bg-white' : 'bg-black/40'
-                    }`}
-                  >
-                    <img
-                      src={item.icon}
-                      alt={item.label}
-                      className="h-full w-full object-contain"
-                    />
-                  </span>
-                  <span className="text-sm font-medium tracking-wide text-[#F6F6F8]">
-                    {item.label}
-                  </span>
-                </span>
-
-                <span
-                  className="text-xs font-medium transition-transform duration-200 group-hover:translate-x-0.5"
-                  style={{ color: primaryColor }}
-                >
-                  Open →
-                </span>
-              </a>
-            ))}
-          </section>
-        ) : null}
-
-        <footer className="mt-8 border-t border-white/10 pt-5 text-center">
-          <p
-            className="text-[11px] font-medium tracking-[0.28em]"
-            style={{ color: 'rgba(246,246,248,0.35)', textTransform: 'uppercase' }}
-          >
-            TAP&GO
-          </p>
-        </footer>
-      </article>
-    </main>
+    <CardThemeShell
+      slug={card.slug}
+      displayName={displayName}
+      subtitle={subtitle}
+      bio={card.bio?.trim() || null}
+      avatarUrl={avatarUrl}
+      initial={initial}
+      phone={card.phone || card.whatsapp || ''}
+      website={websiteUrl || instagramUrl || ''}
+      initialPrimaryColor={primaryColor}
+      initialBgColor={bgColor}
+      links={links}
+    />
   );
 }
